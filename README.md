@@ -29,15 +29,15 @@ Navigate to `http://localhost:<port>` to access the Skyport Panel. Log in with y
 
 ## Installation
 
-The interactive `install.sh` installer supports Debian and Ubuntu systems running systemd. Run it as root (or with `sudo`) and choose to install the Panel, the Daemon, or both. The Panel can be published over HTTP, HTTPS with Let's Encrypt, or through a Cloudflare Tunnel.
+The interactive `install.sh` installer supports Debian and Ubuntu systems running systemd. Run it as root (or with `sudo`) to install the Panel, the Daemon, or both. The Panel can be published over HTTP, HTTPS with Let's Encrypt, or through a Cloudflare Tunnel. Panel setup seeds the image catalogue and prompts for the initial administrator username, email, and password.
 
-The installer installs the required system packages, clones the selected component(s) under `/opt/skyport`, creates systemd services, and generates secure application keys. For HTTPS, the hostname must resolve to the server and ports 80 and 443 must be reachable. For Cloudflare Tunnel, you can reuse a tunnel already connected to this server or provide a token to install one. Configure its public hostname to route to `http://127.0.0.1:8080`; a new tunnel's token is stored by cloudflared's system service.
+The installer installs the required system packages, clones the selected component(s) under `/opt/skyport`, creates systemd services, and generates secure application keys. It reports installation steps and errors, then checks whether the Panel responds locally. Re-run the installer to check service status, update whichever components are installed, or uninstall. Panel updates use the `leapofaithfailed/panel` repository; Daemon updates use `skyport-team/skyportd`. For HTTPS, the hostname must resolve to the server and ports 80 and 443 must be reachable. For Cloudflare Tunnel, you can reuse a tunnel already connected to this server or provide a token to install one. Configure its public hostname to route to `http://127.0.0.1:8080`; a new tunnel's token is stored by cloudflared's system service.
 
 ```bash
 sudo bash install.sh
 ```
 
-HTTP does not encrypt traffic and should only be used on trusted networks. Installing the Daemon grants its service account access to Docker, which is effectively root access. After installation, add and configure the Daemon as a node in the Panel's admin interface.
+HTTP does not encrypt traffic and should only be used on trusted networks. Installing the Daemon grants its service account access to Docker, which is effectively root access. After installation, add and configure the Daemon as a node in the Panel's admin interface. Uninstall asks for confirmation, removes Skyport-managed containers and server files, and preserves Docker itself, Docker images, shared system packages, Cloudflare Tunnel, and TLS certificates.
 
 ## Contributing
 
