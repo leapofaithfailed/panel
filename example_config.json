@@ -1,5 +1,6 @@
 {
   "baseUri": "http://localhost:5001",
+  "host": "0.0.0.0",
   "port": 5001,
   "session_secret": "Random",
   "domain": "localhost",

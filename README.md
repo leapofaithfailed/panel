@@ -27,6 +27,18 @@ Rename `example_config.json` to `config.json` and edit file in the root director
 
 Navigate to `http://localhost:<port>` to access the Skyport Panel. Log in with your user credentials to manage and view instances.
 
+## Installation
+
+The interactive `install.sh` installer supports Debian and Ubuntu systems running systemd. Run it as root (or with `sudo`) and choose to install the Panel, the Daemon, or both. The Panel can be published over HTTP, HTTPS with Let's Encrypt, or through a Cloudflare Tunnel.
+
+The installer installs the required system packages, clones the selected component(s) under `/opt/skyport`, creates systemd services, and generates secure application keys. For HTTPS, the hostname must resolve to the server and ports 80 and 443 must be reachable. For Cloudflare Tunnel, provide a tunnel token and configure the tunnel's public hostname to route to `http://127.0.0.1:8080`. The tunnel token is stored by cloudflared's system service.
+
+```bash
+sudo bash install.sh
+```
+
+HTTP does not encrypt traffic and should only be used on trusted networks. Installing the Daemon grants its service account access to Docker, which is effectively root access. After installation, add and configure the Daemon as a node in the Panel's admin interface.
+
 ## Contributing
 
 Contributions are welcome! Fork the repo and open a pull request.

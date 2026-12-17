@@ -253,6 +253,6 @@ app.get("*", async function (req, res) {
   });
 });
 
-app.listen(config.port, () =>
+app.listen(config.port, config.host || "0.0.0.0", () =>
   log.info(`Skyport is listening on port ${config.port}`)
 );
