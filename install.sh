@@ -211,6 +211,7 @@ mode=""
 hostname=""
 panel_url=""
 tunnel_token=""
+tunnel_connected=false
 if [[ "$install_panel_flag" == true ]]; then
   printf '\nPanel access method:\n1) HTTP\n2) HTTPS (Let'\''s Encrypt)\n3) Cloudflare Tunnel\n'
   mode_choice="$(prompt 'Choose access method [1-3]: ')"
@@ -228,10 +229,27 @@ if [[ "$install_panel_flag" == true ]]; then
     email="$(prompt 'Email for Let'\''s Encrypt: ')"
     [[ "$email" == *@* ]] || die "Enter a valid email address."
   elif [[ "$mode" == "cloudflare" ]]; then
-    printf '%s\n' "Create a Cloudflare Tunnel token and configure its public hostname to route to http://127.0.0.1:8080."
-    read -r -s -p 'Cloudflare Tunnel token: ' tunnel_token
-    printf '\n'
-    [[ -n "$tunnel_token" ]] || die "A tunnel token is required."
+    while true; do
+      read -r -p 'Do you already have a Cloudflare Tunnel connected to this server? [y/N] ' tunnel_answer
+      case "${tunnel_answer,,}" in
+        y|yes)
+          tunnel_connected=true
+          break
+          ;;
+        ""|n|no)
+          break
+          ;;
+        *)
+          printf 'Please answer yes or no.\n' >&2
+          ;;
+      esac
+    done
+    if [[ "$tunnel_connected" == false ]]; then
+      printf '%s\n' "Create a Cloudflare Tunnel token and configure its public hostname to route to http://127.0.0.1:8080."
+      read -r -s -p 'Cloudflare Tunnel token: ' tunnel_token
+      printf '\n'
+      [[ -n "$tunnel_token" ]] || die "A tunnel token is required."
+    fi
   fi
 elif [[ "$install_daemon_flag" == true ]]; then
   panel_url="$(prompt 'Panel URL, including http:// or https://: ')"
@@ -280,7 +298,7 @@ if [[ "$install_panel_flag" == true ]]; then
 
   if [[ "$mode" == "https" ]]; then
     certbot --nginx --non-interactive --agree-tos --redirect -m "$email" -d "$hostname"
-  elif [[ "$mode" == "cloudflare" ]]; then
+  elif [[ "$mode" == "cloudflare" && "$tunnel_connected" == false ]]; then
     install_cloudflare_tunnel "$tunnel_token"
     unset tunnel_token
   fi
@@ -307,8 +325,10 @@ if [[ "$install_panel_flag" == true ]]; then
     printf '%s\n' "Warning: HTTP is unencrypted. Prefer HTTPS or Cloudflare Tunnel for public access."
   elif [[ "$mode" == "https" ]]; then
     printf '%s\n' "Ensure inbound ports 80 and 443 are reachable for Nginx and certificate renewal."
+  elif [[ "$tunnel_connected" == true ]]; then
+    printf '%s\n' "Using your existing Cloudflare Tunnel; route its public hostname to http://127.0.0.1:8080."
   else
-    printf '%s\n' "Ensure the Cloudflare public hostname routes to http://127.0.0.1:8080."
+    printf '%s\n' "Configure the Cloudflare Tunnel's public hostname to route to http://127.0.0.1:8080."
   fi
 fi
 if [[ "$install_daemon_flag" == true ]]; then

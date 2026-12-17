@@ -31,7 +31,7 @@ Navigate to `http://localhost:<port>` to access the Skyport Panel. Log in with y
 
 The interactive `install.sh` installer supports Debian and Ubuntu systems running systemd. Run it as root (or with `sudo`) and choose to install the Panel, the Daemon, or both. The Panel can be published over HTTP, HTTPS with Let's Encrypt, or through a Cloudflare Tunnel.
 
-The installer installs the required system packages, clones the selected component(s) under `/opt/skyport`, creates systemd services, and generates secure application keys. For HTTPS, the hostname must resolve to the server and ports 80 and 443 must be reachable. For Cloudflare Tunnel, provide a tunnel token and configure the tunnel's public hostname to route to `http://127.0.0.1:8080`. The tunnel token is stored by cloudflared's system service.
+The installer installs the required system packages, clones the selected component(s) under `/opt/skyport`, creates systemd services, and generates secure application keys. For HTTPS, the hostname must resolve to the server and ports 80 and 443 must be reachable. For Cloudflare Tunnel, you can reuse a tunnel already connected to this server or provide a token to install one. Configure its public hostname to route to `http://127.0.0.1:8080`; a new tunnel's token is stored by cloudflared's system service.
 
 ```bash
 sudo bash install.sh
